@@ -1,4 +1,5 @@
 #include <conc/chainstr.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
 #include <string.h>
@@ -6,6 +7,7 @@
 void chanstr_init(chain_string* cs)
 {
   cs->head = cs->tail = cs->count = 0;
+  
 
   pthread_mutex_init(&cs->lock, NULL);
   pthread_cond_init(&cs->not_full, NULL);
@@ -33,8 +35,9 @@ char* chanstr_rcv(chain_string* cs)
   char* result;
 
   while(cs->count == 0) pthread_cond_wait(&cs->not_empty, &cs->lock);
-  
+
   result = strdup(cs->buff[cs->head]);
+
   free(cs->buff[cs->head]);
 
   cs->head = (cs->head+1) % BUFF_SIZE;
